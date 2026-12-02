@@ -1,0 +1,34 @@
+
+name: Build Foxhound Save Fix
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Rust
+        run: rustup show
+
+      - name: Test save system
+        run: cargo test --locked -p victory-hle xgamesave
+
+      - name: Build optimized Foxhound
+        shell: powershell
+        run: .\scripts\build-launcher.ps1 -Package
+
+      - name: Upload Foxhound
+        uses: actions/upload-artifact@v4
+        with:
+          name: Foxhound-SaveFix-Windows-x64
+          path: target/foxhound-windows-x64/
+          if-no-files-found: error
